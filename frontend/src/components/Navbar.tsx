@@ -30,6 +30,11 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
     }`;
 
+  const mobileTabClass = (path: string) =>
+    `flex flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-semibold transition-colors ${
+      isActive(path) ? 'text-primary' : 'text-on-surface-variant'
+    }`;
+
   function handleSearchSubmit(e: React.FormEvent) {
     e.preventDefault();
     const q = searchTerm.trim();
@@ -38,7 +43,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen flex bg-surface text-on-surface">
-      {/* Desktop Left Sidebar (Stitch Design System) */}
+      {/* Desktop Left Sidebar */}
       <aside className="hidden lg:flex lg:flex-col w-64 shrink-0 bg-surface-container-lowest border-r border-outline-variant/60 sticky top-0 h-screen">
         <div className="px-5 h-16 flex items-center gap-2.5 border-b border-outline-variant/50">
           <Link to="/" className="flex items-center gap-2.5">
@@ -83,7 +88,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Column */}
-      <div className="flex-1 flex flex-col min-w-0">
+      <div className="flex-1 flex flex-col min-w-0 pb-16 lg:pb-0">
         {/* Sticky Top Header */}
         <header className="sticky top-0 z-30 bg-surface-container-lowest/95 backdrop-blur-sm border-b border-outline-variant/60 px-4 lg:px-8 h-16 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -188,6 +193,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <main className="flex-1 w-full">{children}</main>
       </div>
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-surface-container-lowest/95 backdrop-blur-md border-t border-outline-variant/60 grid grid-cols-5 h-16 px-1">
+        <Link to="/" className={mobileTabClass('/')}>
+          <Home className="w-5 h-5" />
+          <span>Home</span>
+        </Link>
+        <Link to="/items" className={mobileTabClass('/items')}>
+          <Search className="w-5 h-5" />
+          <span>Browse</span>
+        </Link>
+        <Link to="/report/lost" className={mobileTabClass('/report/lost')}>
+          <SearchX className="w-5 h-5" />
+          <span>Lost</span>
+        </Link>
+        <Link to="/report/found" className={mobileTabClass('/report/found')}>
+          <HeartHandshake className="w-5 h-5" />
+          <span>Found</span>
+        </Link>
+        <Link to="/admin" className={mobileTabClass('/admin')}>
+          <LayoutDashboard className="w-5 h-5" />
+          <span>Admin</span>
+        </Link>
+      </nav>
     </div>
   );
 }

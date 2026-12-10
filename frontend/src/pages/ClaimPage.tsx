@@ -81,14 +81,14 @@ export function ClaimPage() {
           : 2;
 
   return (
-    <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
+    <div className="max-w-3xl mx-auto px-4 lg:px-8 py-8 space-y-6">
       <RecoveryTimeline currentStep={timelineStep} />
 
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+      <div className="bg-surface-container-lowest rounded-[16px] border border-outline-variant/60 p-6 shadow-card space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-outline-variant/40 pb-4">
           <div>
-            <p className="text-xs font-bold uppercase text-blue-900">Ownership Verification</p>
-            <h1 className="text-xl font-bold text-slate-900 mt-0.5">
+            <p className="text-xs font-bold uppercase text-primary">Ownership Verification</p>
+            <h1 className="text-xl font-bold text-on-surface mt-0.5">
               {foundItem ? foundItem.title : 'Found Item Claim'}
             </h1>
           </div>
@@ -110,11 +110,11 @@ export function ClaimPage() {
               </div>
               <StatusBadge status={handover.status} />
             </div>
-            <div className="bg-white rounded-xl p-4 border border-emerald-200 text-center">
-              <p className="text-xs uppercase font-semibold text-slate-500">
+            <div className="bg-white rounded-[12px] p-4 border border-returned/20 text-center">
+              <p className="text-xs uppercase font-semibold text-on-surface-variant">
                 One-Time Collection Code
               </p>
-              <p className="text-3xl font-black tracking-widest text-blue-950 mt-1">
+              <p className="text-3xl font-black font-mono tracking-widest text-primary mt-1">
                 {handover.collection_code}
               </p>
             </div>

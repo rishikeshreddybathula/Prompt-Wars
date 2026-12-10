@@ -74,15 +74,19 @@ export function MatchesPage() {
   }
 
   if (loading) {
-    return <div className="max-w-5xl mx-auto px-4 py-12 text-slate-500">Loading AI matches...</div>;
+    return (
+      <div className="max-w-5xl mx-auto px-4 py-12 text-on-surface-variant">
+        Loading AI matches...
+      </div>
+    );
   }
 
   return (
-    <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
+    <div className="max-w-5xl mx-auto px-4 lg:px-8 py-8 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to={sourceItem ? `/items/${sourceItem._id}` : '/items'}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-blue-900 hover:underline"
+          className="inline-flex items-center gap-1.5 text-sm font-semibold text-primary hover:underline"
         >
           <ArrowLeft className="w-4 h-4" /> Back to Item
         </Link>
@@ -91,7 +95,7 @@ export function MatchesPage() {
           <button
             onClick={rerunSearch}
             disabled={searching}
-            className="px-4 py-2 rounded-xl bg-blue-900 hover:bg-blue-800 text-white text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
+            className="px-4 py-2 rounded-[10px] bg-primary hover:bg-primary-hover text-on-primary text-xs font-semibold inline-flex items-center gap-1.5 disabled:opacity-60"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${searching ? 'animate-spin' : ''}`} />
             {searching ? 'Running Matching Agent...' : 'Re-run Matching Agent'}
@@ -102,29 +106,29 @@ export function MatchesPage() {
       <RecoveryTimeline currentStep={matches.length > 0 ? 2 : 1} />
 
       {sourceItem && (
-        <div className="bg-blue-950 text-white rounded-2xl p-5 flex flex-wrap items-center justify-between gap-4">
+        <div className="bg-primary text-on-primary rounded-[16px] p-5 flex flex-wrap items-center justify-between gap-4 shadow-card">
           <div>
-            <p className="text-xs uppercase tracking-wider text-amber-300 font-bold">
+            <p className="text-xs uppercase tracking-wider text-accent font-bold">
               Source {sourceItem.status} Report
             </p>
             <h1 className="text-xl font-bold mt-0.5">{sourceItem.title}</h1>
-            <p className="text-xs text-blue-200 mt-1">{sourceItem.location_name}</p>
+            <p className="text-xs text-primary-container mt-1">{sourceItem.location_name}</p>
           </div>
           <StatusBadge status={sourceItem.status} />
         </div>
       )}
 
       {error && (
-        <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm">
+        <div className="p-3 rounded-[12px] bg-lost-container border border-lost/20 text-on-lost-container text-sm">
           {error}
         </div>
       )}
 
       {matches.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-slate-200 p-10 text-center space-y-2">
-          <Sparkles className="w-8 h-8 text-amber-500 mx-auto" />
-          <h2 className="text-lg font-bold text-slate-900">No matches found yet</h2>
-          <p className="text-sm text-slate-500">
+        <div className="bg-surface-container-lowest rounded-[16px] border border-outline-variant/60 p-10 text-center space-y-2 shadow-card">
+          <Sparkles className="w-8 h-8 text-accent mx-auto" />
+          <h2 className="text-lg font-bold text-on-surface">No matches found yet</h2>
+          <p className="text-sm text-on-surface-variant">
             Our Matching Agent automatically checks every new report and will notify you if a match
             crosses the confidence threshold.
           </p>
@@ -139,9 +143,9 @@ export function MatchesPage() {
             return (
               <div
                 key={match._id}
-                className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm grid md:grid-cols-4 gap-5 items-center"
+                className="bg-surface-container-lowest rounded-[16px] border border-outline-variant/60 p-5 shadow-card grid md:grid-cols-4 gap-5 items-center"
               >
-                <div className="h-36 bg-slate-100 rounded-xl overflow-hidden flex items-center justify-center">
+                <div className="h-36 bg-surface-container-low rounded-[12px] overflow-hidden flex items-center justify-center">
                   {imgSrc ? (
                     <img
                       src={imgSrc}
@@ -149,38 +153,48 @@ export function MatchesPage() {
                       className="w-full h-full object-cover"
                     />
                   ) : (
-                    <span className="text-xs text-slate-400">No photo</span>
+                    <span className="text-xs text-on-surface-variant">No photo</span>
                   )}
                 </div>
 
-                <div className="md:col-span-2 space-y-2">
+                <div className="md:col-span-2 space-y-2.5">
                   <div className="flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded-full bg-blue-900 text-amber-300 text-xs font-extrabold">
+                    <span className="px-2.5 py-0.5 rounded-full bg-primary text-accent font-mono text-xs font-bold">
                       {Math.round(match.final_score * 100)}% AI Match
                     </span>
                     <StatusBadge status={match.status} />
                   </div>
-                  <h3 className="text-lg font-bold text-slate-900">
+                  <h3 className="text-lg font-bold text-on-surface">
                     {candidate?.title || 'Matched Item'}
                   </h3>
-                  <p className="text-sm text-slate-600">{match.explanation}</p>
+                  <p className="text-sm text-on-surface-variant">{match.explanation}</p>
 
-                  {/* Component Score Breakdown */}
-                  <div className="grid grid-cols-5 gap-1.5 pt-1 text-center">
+                  {/* Component Score Breakdown with progress bars */}
+                  <div className="grid grid-cols-5 gap-2 pt-1">
                     {[
                       { label: 'Img 40%', val: match.image_score },
                       { label: 'Txt 25%', val: match.text_score },
                       { label: 'Loc 15%', val: match.location_score },
                       { label: 'Time 10%', val: match.time_score },
                       { label: 'Attr 10%', val: match.attribute_score },
-                    ].map((s) => (
-                      <div key={s.label} className="bg-slate-50 rounded-lg p-1.5 border border-slate-100">
-                        <p className="text-[10px] text-slate-500">{s.label}</p>
-                        <p className="text-xs font-bold text-blue-900">
-                          {Math.round((s.val || 0) * 100)}%
-                        </p>
-                      </div>
-                    ))}
+                    ].map((s) => {
+                      const pct = Math.round((s.val || 0) * 100);
+                      return (
+                        <div
+                          key={s.label}
+                          className="bg-surface-container-low rounded-[10px] p-2 border border-outline-variant/40 text-center"
+                        >
+                          <p className="text-[10px] text-on-surface-variant">{s.label}</p>
+                          <p className="text-xs font-bold font-mono text-primary my-0.5">{pct}%</p>
+                          <div className="h-1 w-full bg-surface-container rounded-full overflow-hidden">
+                            <div
+                              className="h-full bg-accent rounded-full"
+                              style={{ width: `${pct}%` }}
+                            />
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
 
@@ -188,7 +202,7 @@ export function MatchesPage() {
                   <button
                     onClick={() => startClaim(match._id)}
                     disabled={claimingId === match._id}
-                    className="w-full py-3 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
+                    className="w-full py-3 px-4 rounded-[10px] bg-accent hover:bg-accent-hover text-on-accent font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors shadow-sm disabled:opacity-60"
                   >
                     {claimingId === match._id ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -200,7 +214,7 @@ export function MatchesPage() {
                   {candidate && (
                     <Link
                       to={`/items/${candidate._id}`}
-                      className="text-center text-xs font-semibold text-blue-900 hover:underline"
+                      className="text-center text-xs font-semibold text-primary hover:underline"
                     >
                       View Candidate Details
                     </Link>

@@ -104,20 +104,22 @@ export function ReportPage({ type }: Props) {
   }
 
   return (
-    <div className="max-w-2xl mx-auto px-4 py-8">
-      <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-8 space-y-6">
-        <div className="border-b border-slate-100 pb-4">
+    <div className="max-w-2xl mx-auto px-4 lg:px-8 py-8">
+      <div className="bg-surface-container-lowest rounded-[16px] border border-outline-variant/60 shadow-card p-6 sm:p-8 space-y-6">
+        <div className="border-b border-outline-variant/40 pb-4">
           <span
             className={`inline-block px-3 py-1 rounded-full text-xs font-bold uppercase mb-2 ${
-              type === 'lost' ? 'bg-rose-100 text-rose-800' : 'bg-amber-100 text-amber-900'
+              type === 'lost'
+                ? 'bg-lost-container text-on-lost-container'
+                : 'bg-found-container text-on-found-container'
             }`}
           >
             {type === 'lost' ? 'Lost Item Report' : 'Found Item Report'}
           </span>
-          <h1 className="text-2xl font-bold text-slate-900">
+          <h1 className="text-2xl font-bold text-on-surface">
             {type === 'lost' ? 'Report a Lost Item' : 'Report a Found Item'}
           </h1>
-          <p className="text-sm text-slate-500 mt-1">
+          <p className="text-sm text-on-surface-variant mt-1">
             Our Intake &amp; Matching Agents will extract attributes and search for matches right away.
           </p>
         </div>
@@ -272,7 +274,11 @@ export function ReportPage({ type }: Props) {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors disabled:opacity-60"
+            className={`w-full py-3.5 rounded-[10px] font-bold text-sm inline-flex items-center justify-center gap-2 transition-colors shadow-sm disabled:opacity-60 ${
+              type === 'lost'
+                ? 'bg-primary hover:bg-primary-hover text-on-primary'
+                : 'bg-accent hover:bg-accent-hover text-on-accent'
+            }`}
           >
             {loading ? (
               <>
@@ -280,7 +286,7 @@ export function ReportPage({ type }: Props) {
               </>
             ) : (
               <>
-                <Sparkles className="w-4 h-4 text-amber-300" /> Submit Report &amp; Find AI Matches
+                <Sparkles className="w-4 h-4" /> Submit Report &amp; Find AI Matches
               </>
             )}
           </button>
