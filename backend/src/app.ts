@@ -23,9 +23,28 @@ export function createApp() {
       crossOriginResourcePolicy: { policy: 'cross-origin' },
     })
   );
+  // Allowed frontend origins: standard Vite dev ports plus any configured URLs.
+  // Set FRONTEND_URL to a single URL, or FRONTEND_URLS to a comma-separated list.
+  const configuredUrls = (process.env.FRONTEND_URLS || process.env.FRONTEND_URL || '')
+    .split(',')
+    .map((u) => u.trim())
+    .filter(Boolean);
+  const allowedOrigins = [
+    'http://localhost:5173',
+    'http://localhost:5174',
+    ...configuredUrls,
+  ];
+
   app.use(
     cors({
-      origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+      origin: (origin, callback) => {
+        // Allow non-browser tools (curl, Postman) and whitelisted origins
+        if (!origin || allowedOrigins.includes(origin)) {
+          callback(null, true);
+        } else {
+          callback(new Error(`Origin ${origin} not allowed by CORS`));
+        }
+      },
       credentials: true,
     })
   );
