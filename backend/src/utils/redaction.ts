@@ -34,7 +34,7 @@ export function sanitizeItemForViewer(
   item: IItem,
   options: {
     viewerId?: string;
-    viewerRole?: 'student' | 'admin';
+    viewerRole?: 'student' | 'admin' | 'owner' | 'finder';
     isApprovedOwner?: boolean;
   }
 ): SanitizedItem {

@@ -7,7 +7,7 @@ export interface AuthUser {
   email: string;
   full_name: string;
   phone?: string;
-  role: 'student' | 'admin';
+  role: 'student' | 'admin' | 'owner' | 'finder';
 }
 
 export interface AuthRequest extends Request {
