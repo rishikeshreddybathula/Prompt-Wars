@@ -33,7 +33,7 @@ export function FirebaseAuthProvider({ children }: { children: React.ReactNode }
 
   // Listen to Firebase auth state changes
   useEffect(() => {
-    if (authMode !== 'firebase') {
+    if (authMode !== 'firebase' || !auth) {
       setLoading(false);
       return;
     }
@@ -92,6 +92,11 @@ export function FirebaseAuthProvider({ children }: { children: React.ReactNode }
 
   // Firebase Login
   async function loginWithFirebase(email: string, password: string): Promise<AppUser> {
+    if (!auth) {
+      throw new Error(
+        'Firebase is not configured. Set the VITE_FIREBASE_* variables in frontend/.env (see .env.example), or use the JWT login mode.'
+      );
+    }
     try {
       const userCredential = await signInWithEmailAndPassword(auth, email, password);
       const idToken = await userCredential.user.getIdToken();
@@ -120,6 +125,11 @@ export function FirebaseAuthProvider({ children }: { children: React.ReactNode }
     fullName: string,
     phone: string
   ): Promise<AppUser> {
+    if (!auth) {
+      throw new Error(
+        'Firebase is not configured. Set the VITE_FIREBASE_* variables in frontend/.env (see .env.example), or use the JWT register mode.'
+      );
+    }
     try {
       const userCredential = await createUserWithEmailAndPassword(auth, email, password);
       const idToken = await userCredential.user.getIdToken();
@@ -175,7 +185,7 @@ export function FirebaseAuthProvider({ children }: { children: React.ReactNode }
 
   // Logout
   async function logout() {
-    if (authMode === 'firebase' && firebaseUser) {
+    if (authMode === 'firebase' && firebaseUser && auth) {
       await signOut(auth);
     }
     localStorage.removeItem('reunite_token');
@@ -191,7 +201,11 @@ export function FirebaseAuthProvider({ children }: { children: React.ReactNode }
     setUser(null);
     setFirebaseUser(null);
     if (mode === 'jwt') {
-      signOut(auth).catch(() => {});
+      if (auth) {
+        signOut(auth).catch(() => {});
+      } else {
+        setLoading(false);
+      }
     } else {
       localStorage.removeItem('reunite_token');
     }

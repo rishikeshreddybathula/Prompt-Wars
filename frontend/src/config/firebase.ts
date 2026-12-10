@@ -13,20 +13,32 @@ const firebaseConfig = {
   appId: import.meta.env.VITE_FIREBASE_APP_ID,
 };
 
-// Initialize Firebase
-let app: FirebaseApp;
-let auth: Auth;
-let storage: FirebaseStorage;
-let db: Firestore;
+// Initialize Firebase (only when a real API key is configured)
+let app: FirebaseApp | null = null;
+let auth: Auth | null = null;
+let storage: FirebaseStorage | null = null;
+let db: Firestore | null = null;
 
-try {
-  app = initializeApp(firebaseConfig);
-  auth = getAuth(app);
-  storage = getStorage(app);
-  db = getFirestore(app);
-  console.log('[Firebase] Client SDK initialized successfully');
-} catch (error) {
-  console.error('[Firebase] Initialization error:', error);
+const isConfigured =
+  !!firebaseConfig.apiKey &&
+  !firebaseConfig.apiKey.startsWith('your-') &&
+  firebaseConfig.apiKey !== 'undefined';
+
+if (isConfigured) {
+  try {
+    app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    storage = getStorage(app);
+    db = getFirestore(app);
+    console.log('[Firebase] Client SDK initialized successfully');
+  } catch (error) {
+    console.error('[Firebase] Initialization error:', error);
+  }
+} else {
+  console.warn(
+    '[Firebase] Skipped initialization: VITE_FIREBASE_API_KEY is not set. ' +
+      'Create frontend/.env (see .env.example) with your Firebase web app config to enable Firebase auth.'
+  );
 }
 
 // Export Firebase services
