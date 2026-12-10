@@ -1,0 +1,11 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #F8F9FB;
+    color: #0B1C30;
+    font-family: 'Inter', sans-serif;
+  }
+}

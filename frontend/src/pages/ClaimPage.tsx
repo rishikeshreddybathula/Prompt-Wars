@@ -1,0 +1,205 @@
+import React, { useEffect, useState } from 'react';
+import { useParams } from 'react-router-dom';
+import { ShieldCheck, KeyRound, MapPin, Clock, Loader2 } from 'lucide-react';
+import { Claim, Handover, Item } from '../types';
+import { apiRequest } from '../api/client';
+import { StatusBadge } from '../components/StatusBadge';
+import { RecoveryTimeline } from '../components/RecoveryTimeline';
+
+export function ClaimPage() {
+  const { id } = useParams<{ id: string }>();
+  const [claim, setClaim] = useState<Claim | null>(null);
+  const [foundItem, setFoundItem] = useState<Item | null>(null);
+  const [handover, setHandover] = useState<Handover | null>(null);
+  const [answers, setAnswers] = useState<Record<string, string>>({});
+  const [loading, setLoading] = useState(true);
+  const [submitting, setSubmitting] = useState(false);
+  const [error, setError] = useState('');
+
+  async function loadClaim() {
+    if (!id) return;
+    setLoading(true);
+    try {
+      const res = await apiRequest<{
+        claim: Claim;
+        found_item: Item | null;
+        handover: Handover | null;
+      }>(`/api/claims/${id}`);
+      setClaim(res.claim);
+      setFoundItem(res.found_item);
+      setHandover(res.handover);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to load claim');
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    loadClaim();
+  }, [id]);
+
+  async function submitAnswers(e: React.FormEvent) {
+    e.preventDefault();
+    if (!claim) return;
+    setSubmitting(true);
+    setError('');
+    try {
+      const payload = claim.questions.map((q) => ({
+        question_id: q.id,
+        answer: answers[q.id] || '',
+      }));
+      await apiRequest(`/api/claims/${claim._id}/answers`, {
+        method: 'POST',
+        body: JSON.stringify({ answers: payload }),
+      });
+      await loadClaim();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to submit answers');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  if (loading) {
+    return <div className="max-w-3xl mx-auto px-4 py-12 text-slate-500">Loading claim...</div>;
+  }
+
+  if (error && !claim) {
+    return <div className="max-w-3xl mx-auto px-4 py-12 text-rose-700">{error}</div>;
+  }
+
+  if (!claim) return null;
+
+  const timelineStep: 1 | 2 | 3 | 4 | 5 =
+    handover?.status === 'completed'
+      ? 5
+      : claim.status === 'approved'
+        ? 4
+        : claim.status === 'under_review'
+          ? 3
+          : 2;
+
+  return (
+    <div className="max-w-3xl mx-auto px-4 py-8 space-y-6">
+      <RecoveryTimeline currentStep={timelineStep} />
+
+      <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-4">
+          <div>
+            <p className="text-xs font-bold uppercase text-blue-900">Ownership Verification</p>
+            <h1 className="text-xl font-bold text-slate-900 mt-0.5">
+              {foundItem ? foundItem.title : 'Found Item Claim'}
+            </h1>
+          </div>
+          <StatusBadge status={claim.status} />
+        </div>
+
+        {error && (
+          <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-sm">
+            {error}
+          </div>
+        )}
+
+        {/* Handover Card if approved */}
+        {handover && (
+          <div className="p-5 rounded-2xl bg-emerald-50 border-2 border-emerald-300 space-y-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-emerald-900 font-bold">
+                <KeyRound className="w-5 h-5" /> Handover Scheduled
+              </div>
+              <StatusBadge status={handover.status} />
+            </div>
+            <div className="bg-white rounded-xl p-4 border border-emerald-200 text-center">
+              <p className="text-xs uppercase font-semibold text-slate-500">
+                One-Time Collection Code
+              </p>
+              <p className="text-3xl font-black tracking-widest text-blue-950 mt-1">
+                {handover.collection_code}
+              </p>
+            </div>
+            <div className="text-sm text-emerald-900 space-y-1">
+              <p className="flex items-center gap-2">
+                <MapPin className="w-4 h-4" /> {handover.pickup_location}
+              </p>
+              <p className="flex items-center gap-2">
+                <Clock className="w-4 h-4" /> {new Date(handover.pickup_time).toLocaleString()}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Questions Form */}
+        {claim.status === 'pending_answers' ? (
+          <form onSubmit={submitAnswers} className="space-y-4">
+            <p className="text-sm text-slate-600">
+              Answer these 3 hidden-detail questions generated by our Verification Agent to prove
+              ownership:
+            </p>
+            {claim.questions.map((q, idx) => (
+              <div key={q.id} className="space-y-1.5">
+                <label className="block text-sm font-semibold text-slate-800">
+                  {idx + 1}. {q.question}
+                </label>
+                <textarea
+                  required
+                  rows={2}
+                  value={answers[q.id] || ''}
+                  onChange={(e) => setAnswers({ ...answers, [q.id]: e.target.value })}
+                  placeholder="Enter specific details..."
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none"
+                />
+              </div>
+            ))}
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full py-3.5 rounded-xl bg-blue-900 hover:bg-blue-800 text-white font-bold text-sm inline-flex items-center justify-center gap-2 disabled:opacity-60"
+            >
+              {submitting ? (
+                <Loader2 className="w-4 h-4 animate-spin" />
+              ) : (
+                <ShieldCheck className="w-4 h-4 text-amber-300" />
+              )}
+              Submit Answers for AI Verification
+            </button>
+          </form>
+        ) : (
+          <div className="space-y-4">
+            <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+              <div>
+                <p className="text-xs font-semibold uppercase text-slate-500">
+                  Verification Agent Assessment
+                </p>
+                <p className="text-base font-bold text-blue-950 capitalize mt-0.5">
+                  Recommendation: {claim.ai_recommendation} ({Math.round(claim.ai_confidence * 100)}
+                  % confidence)
+                </p>
+              </div>
+              <StatusBadge status={claim.admin_decision} />
+            </div>
+
+            <div className="space-y-3">
+              {claim.questions.map((q, idx) => {
+                const ans = claim.answers.find((a) => a.question_id === q.id);
+                return (
+                  <div key={q.id} className="p-4 rounded-xl border border-slate-200 space-y-1">
+                    <p className="text-sm font-semibold text-slate-900">
+                      {idx + 1}. {q.question}
+                    </p>
+                    <p className="text-sm text-slate-700">Your answer: {ans?.answer || '—'}</p>
+                    {ans && (
+                      <p className="text-xs text-blue-800 font-medium">
+                        AI Score: {Math.round(ans.score * 100)}% — {ans.feedback}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,64 @@
+{
+  "info": {
+    "name": "ReUnite AI API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/health" }
+    },
+    {
+      "name": "Login (Demo Student)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"student@campus.edu\",\n  \"password\": \"student123\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "List Items",
+      "request": { "method": "GET", "url": "{{baseUrl}}/api/items" }
+    },
+    {
+      "name": "Report Lost Item",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            { "key": "title", "value": "Lost Silver AirPods Pro", "type": "text" },
+            { "key": "description", "value": "White AirPods Pro case with blue silicone cover", "type": "text" },
+            { "key": "category", "value": "electronics", "type": "text" },
+            { "key": "location_name", "value": "Main Science Library", "type": "text" },
+            { "key": "latitude", "value": "37.4275", "type": "text" },
+            { "key": "longitude", "value": "-122.1697", "type": "text" },
+            { "key": "occurred_at", "value": "2026-12-10T08:00:00Z", "type": "text" }
+          ]
+        },
+        "url": "{{baseUrl}}/api/items/lost"
+      }
+    },
+    {
+      "name": "Run Demo Mode Simulation",
+      "request": { "method": "POST", "url": "{{baseUrl}}/api/demo/simulate" }
+    },
+    {
+      "name": "Admin Analytics (Insights Agent)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/admin/analytics"
+      }
+    }
+  ]
+}
