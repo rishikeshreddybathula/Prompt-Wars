@@ -2,6 +2,7 @@ import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
 import authRoutes from './routes/auth';
+import firebaseAuthRoutes from './routes/firebaseAuth';
 import itemRoutes from './routes/items';
 import matchRoutes from './routes/matches';
 import claimRoutes from './routes/claims';
@@ -41,10 +42,12 @@ export function createApp() {
       service: 'ReUnite AI Backend (Express + MongoDB)',
       db_mode: getDbMode(),
       gemini_configured: Boolean(process.env.GEMINI_API_KEY),
+      firebase_configured: Boolean(process.env.FIREBASE_PROJECT_ID),
     });
   });
 
   app.use('/api/auth', authRoutes);
+  app.use('/api/auth', firebaseAuthRoutes);
   app.use('/api/items', itemRoutes);
   app.use('/api/matches', matchRoutes);
   app.use('/api/claims', claimRoutes);

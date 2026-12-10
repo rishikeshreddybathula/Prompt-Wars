@@ -5,7 +5,8 @@ export interface IUser extends Document {
   password_hash: string;
   full_name: string;
   phone?: string;
-  role: 'student' | 'admin';
+  role: 'student' | 'admin' | 'owner' | 'finder';
+  firebase_uid?: string;
   created_at: Date;
 }
 
@@ -15,7 +16,8 @@ const UserSchema = new Schema<IUser>(
     password_hash: { type: String, required: true },
     full_name: { type: String, required: true, trim: true },
     phone: { type: String, trim: true, default: '' },
-    role: { type: String, enum: ['student', 'admin'], default: 'student' },
+    role: { type: String, enum: ['student', 'admin', 'owner', 'finder'], default: 'student' },
+    firebase_uid: { type: String, unique: true, sparse: true },
     created_at: { type: Date, default: Date.now },
   },
   { versionKey: false }

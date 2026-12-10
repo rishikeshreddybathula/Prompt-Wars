@@ -1,8 +1,10 @@
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { AuthProvider } from './context/AuthContext';
+import { FirebaseAuthProvider } from './context/FirebaseAuthContext';
 import { AppShell } from './components/Navbar';
 import { LandingPage } from './pages/LandingPage';
 import { LoginPage } from './pages/LoginPage';
+import { LoginPageWithFirebase } from './pages/LoginPageWithFirebase';
 import { ReportPage } from './pages/ReportPage';
 import { ItemsPage } from './pages/ItemsPage';
 import { ItemDetailPage } from './pages/ItemDetailPage';
@@ -11,14 +13,21 @@ import { ClaimPage } from './pages/ClaimPage';
 import { AdminDashboardPage } from './pages/AdminDashboardPage';
 import { AdminClaimDetailPage } from './pages/AdminClaimDetailPage';
 
+// Choose which auth provider to use
+// Set to true to use Firebase authentication, false for JWT
+const USE_FIREBASE = true;
+
 export default function App() {
+  const AuthProviderComponent = USE_FIREBASE ? FirebaseAuthProvider : AuthProvider;
+  const LoginComponent = USE_FIREBASE ? LoginPageWithFirebase : LoginPage;
+
   return (
-    <AuthProvider>
+    <AuthProviderComponent>
       <BrowserRouter>
         <AppShell>
           <Routes>
             <Route path="/" element={<LandingPage />} />
-            <Route path="/login" element={<LoginPage />} />
+            <Route path="/login" element={<LoginComponent />} />
             <Route path="/report/lost" element={<ReportPage type="lost" />} />
             <Route path="/report/found" element={<ReportPage type="found" />} />
             <Route path="/items" element={<ItemsPage />} />
@@ -30,6 +39,6 @@ export default function App() {
           </Routes>
         </AppShell>
       </BrowserRouter>
-    </AuthProvider>
+    </AuthProviderComponent>
   );
 }
